@@ -73,10 +73,9 @@ side (CT clamp, voltage divider) and the LV side (I²C). Consequences:
 ## Mains and CT connection
 
 ![Mains-side wiring: the L and N voltage tap and the clamp on the line conductor.](images/mains-ct-connection-panel.png)
-> ⚠ **Mains voltage can kill.** Disconnect and lock out the circuit before
-> connecting the L/N terminals or fitting the clamp; have a qualified person
-> do mains wiring and any work inside a panel. Clamp **ONE conductor only
-> (L)** — never the whole cable. Fuse the L tap per local rules (mandatory, up to 0.1 A; AWG26–22 wire is enough — the voltage sensor draws very little current).
+> ⚠ For work inside an electrical panel, call a qualified electrician.
+
+The L tap is fused (up to 0.1 A; AWG26–22 wire is enough — the voltage sensor draws very little current). The clamp goes around **one conductor only (L)** with intact insulation — never the whole cable.
 
 - **Voltage (UI variants only):** the module measures voltage from the L/N
   connection on its mains side: the PCB exposes `L` (line) and `N` (neutral)

@@ -104,10 +104,9 @@ pull-up resistors — for a single module no external ones are needed.
 The full pinout table for each ESP32 chip is in
 [04 · Wiring](04_hardware.md).
 
-> ⚠ **Mains voltage can kill.** Disconnect and lock out the circuit before
-> connecting the L/N terminals or fitting the clamp; have a qualified person
-> do mains wiring and any work inside a panel. Clamp **ONE conductor only
-> (L)** — never the whole cable. Fuse the L tap per local rules.
+> ⚠ For work inside an electrical panel, call a qualified electrician.
+
+The L tap is fused (up to 0.1 A). The clamp goes around **one conductor only (L)** with intact insulation — never the whole cable.
 
 The SCT-013 CT clamp closes around the **line conductor (L)**, with the arrow
 on the clamp body pointing **in the direction of current toward the load**.

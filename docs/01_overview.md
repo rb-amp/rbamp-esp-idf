@@ -87,7 +87,7 @@ For details, see chapter **06 · Examples**, scenario 1
 The module connects to the master with four wires on the LV side. The
 mains side (L/N voltage input and the CT clamp) is galvanically isolated
 from it; see [04 · Wiring](04_hardware.md), "Mains and CT connection"
-(mains voltage can kill — read the warning there first).
+(see the warning there).
 
 | Wire | Purpose |
 |---|---|
