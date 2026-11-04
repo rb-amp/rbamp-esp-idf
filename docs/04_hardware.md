@@ -107,8 +107,9 @@ example, when you are just checking a bus scan).
 
 ### When to disable the built-in pull-ups
 
-If there are several rbAmp modules on the bus (or other I²C devices with
-their own pull-ups), wiring them in parallel yields an effective
+With 1–3 modules on a bus up to 15 cm, leave the built-in pull-ups as they
+are — nothing to cut. On a longer bus, or with 4 or more modules (or other
+I²C devices with their own pull-ups), the parallel pull-ups give an effective
 resistance that is too low, which:
 
 - Increases bus current draw
@@ -116,13 +117,13 @@ resistance that is too low, which:
 - Adds capacitive load on a long bus while doing little to improve noise
   immunity
 
-Solution: on the bottom side of each module's board, next to the pull-up
-resistors, there are **jumper bridges** (silkscreen `Pull-Up`). Cut them
-with a sharp blade:
+Solution: each module has two solder jumpers, one per line (SDA, SCL),
+silkscreen `I2C pull-up`. From the factory the pads are joined by a thin
+trace (pull-ups on). To disable, cut the trace between the pads with a
+knife; to restore, bridge the pads with solder.
 
-- Leave the pull-ups enabled on **only one** module (or move them to a
-  single point near the ESP32).
-- Cut the bridges on the remaining modules.
+- For 4 or more modules, or a long bus: cut on **all** modules and fit one
+  external pair near the ESP32.
 
 ### Rule of thumb
 
@@ -130,12 +131,13 @@ with a sharp blade:
 | rbAmp modules on the bus | Pull-ups |
 |:---:|---|
 | 1 | Leave as-is (the built-in 4.7 kΩ works) |
-| 2 | Leave on one, cut on the other |
-| 3 | Cut on all modules, fit one external 2.7…3.3 kΩ pair near the ESP32 |
-| 4…6 | Cut on all modules, one external 2.2…2.7 kΩ pair near the ESP32 |
+| 2…3 (bus up to 15 cm) | Leave the built-in pull-ups on all modules, nothing to cut (3 modules: measured at 15 cm, 50 kHz) |
+| 4…6 or a long bus | Cut on all modules, one external 2.2…2.7 kΩ pair near the ESP32 |
 | 7…16 | Cut on all modules, one external 1.5…2.2 kΩ pair near the ESP32; check the bus capacitance (≤ 400 pF), lower the bus speed if needed |
 
 The external values are recommended values (calculated from the I²C specification: sink current ≤ 3 mA at 3.3 V, bus capacitance ≤ 400 pF). Connect the external pull-ups to **3.3 V** (the logic level of the bus), not to the 5 V `VCC` supply.
+
+If the master board already has pull-ups: with 4 or more modules or a long bus, cut all rbAmp bridges; with 2–3 modules, measure SDA to 3V3 first and cut only if it reads below ~1 kΩ.
 
 > **If in doubt**: measure the resistance between SDA and the 3V3 line with
 > all devices unpowered. It should be in the **1.5..4.7 kΩ** range. Lower —
@@ -200,7 +202,7 @@ into trivial ones).
 
 - **Module count**: up to ~16 (total bus capacitance ≤ 400 pF at 100 kHz).
 - **Addresses**: each module has its own 7-bit address (range `0x08..0x77`). All modules ship from the factory on `0x50` — re-address them one at a time before wiring them in parallel (see below on two-phase commit and provisioning via `rbamp_provision()`).
-- **Pull-ups (important for a fleet bus)**: the ESP32-internal pull-ups (~45 kΩ) are **too weak** for a multi-module bus with long traces and noise. For reliable operation you need **external pull-ups** (2.7…3.3 kΩ for 3 modules, lower for larger buses — see the table above) to 3.3 V on SCL/SDA at a single point on the bus + the built-in pull-ups **cut** on all modules but one (or cut on all and keep only the external ones). This is part of the three-layer mitigation against bus-hang on a marginal bus — see [10 · Troubleshooting](10_troubleshooting.md).
+- **Pull-ups (important for a fleet bus)**: the ESP32-internal pull-ups (~45 kΩ) are **too weak** for a multi-module bus with long traces and noise. With 1–3 modules on a bus up to 15 cm the built-in pull-ups are enough. On a longer bus or with 4 or more modules, use **one external pair** (2.2…2.7 kΩ for 4…6 modules, lower for larger buses — see the table above) to 3.3 V on SCL/SDA near the master, and **cut** the built-in pull-ups on all modules. This is part of the three-layer mitigation against bus-hang on a marginal bus — see [10 · Troubleshooting](10_troubleshooting.md).
 
 #### Addressing — provisioning and field-swap
 
