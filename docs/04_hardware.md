@@ -5,8 +5,7 @@ ESP32-family boards: LV-side pinout, power requirements, I²C voltage-level
 compatibility, bus length, and the standard default pins for the 7 supported ESP32
 chips (esp32, esp32s2, esp32s3, esp32c2, esp32c3, esp32c6, esp32h2).
 
-The module's mains side is galvanically isolated from the LV side. The
-LV side (power + I²C + optional `DRDY`) is described first; the mains
+The LV pins are isolated from mains. The LV side (power + I²C + optional `DRDY`) is described first; the mains
 and CT connection is in [Mains and CT connection](#mains-and-ct-connection)
 below.
 
@@ -60,12 +59,13 @@ continues.
 
 ### Isolation
 
-Inside the module there is a galvanic isolation barrier between the mains
-side (CT clamp, voltage divider) and the LV side (I²C). Consequences:
+The LV pins are isolated from mains: the L/N voltage divider is isolated,
+and the CT clamp couples to the conductor magnetically, so there is no
+galvanic path from the clamp to the module. Consequences:
 
-- The module's `GND` is not connected to mains line or neutral.
-- The LV side is isolated from the mains side by the barrier, so the LV
-  pins connect to the ESP32 without a mains reference. This does not
+- The module's `GND` is not the mains neutral and is not connected to the
+  mains line or neutral.
+- The LV pins connect to the ESP32 without a mains reference. This does not
   replace the mains-wiring precautions in the next section.
 
 > ⚠ Do not open the module enclosure — this voids the factory calibration.
