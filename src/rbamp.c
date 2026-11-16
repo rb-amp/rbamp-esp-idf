@@ -2744,9 +2744,9 @@ static esp_err_t _set_ct_model_ch(rbamp_handle_t dev, uint8_t channel, uint8_t c
         /* The channel and the call are already validated, so the only source of
          * INVALID_ARG here is the module's ERR_PARAM: firmware 1.4.22 and later
          * refuse class and model writes on a factory-paired module outside
-         * maintenance mode. Say that instead of a generic parameter error. */
+         * factory mode. Say that instead of a generic parameter error. */
         ESP_LOGW(TAG, "set_ct_model_ch_force ch%u: factory-paired module (class %u) — "
-                      "configuration locked; the write works in maintenance mode only",
+                      "configuration locked; the write works in factory mode only",
                  channel, cls);
         return ESP_ERR_INVALID_STATE;
     }

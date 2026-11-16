@@ -30,9 +30,9 @@ intermediate versions were released internally only.
 - `rbamp_set_ct_model_ch_force()` on a BASIC module of class 2 or 3 returns
   `ESP_ERR_INVALID_STATE` with a log line naming the locked configuration when
   the module refuses the write (firmware 1.4.22 and later refuse class and
-  model writes on a factory-paired module outside maintenance mode). Before,
+  model writes on a factory-paired module outside factory mode). Before,
   the refusal surfaced as a generic parameter error. The force path works on
-  such a module in maintenance mode only.
+  such a module in factory mode only.
 
 ## 1.7.2 — SCT-013 rating correction, resume after master downtime, one-transaction window reads (2026-10-21)
 

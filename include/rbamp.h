@@ -1435,10 +1435,10 @@ esp_err_t rbamp_set_ct_model_ch(rbamp_handle_t dev, uint8_t channel, uint8_t cod
  * module with a new sensor in service, followed by a calibration.
  *
  * On a BASIC module of class 2 or 3 the firmware 1.4.22 and later refuses
- * class and model writes outside maintenance mode (a paired module is locked).
+ * class and model writes outside factory mode (a paired module is locked).
  * The refusal comes back as @c ESP_ERR_INVALID_STATE with a log line naming
  * the locked configuration, not as a generic parameter error: this path
- * works on a paired module in maintenance mode only.
+ * works on a paired module in factory mode only.
  */
 esp_err_t rbamp_set_ct_model_ch_force(rbamp_handle_t dev, uint8_t channel, uint8_t code);
 
