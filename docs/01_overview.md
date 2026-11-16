@@ -85,7 +85,7 @@ For details, see chapter **06 · Examples**, scenario 1
 ## Wiring
 
 The module connects to the master with four wires on the LV side. The LV
-pins are isolated from mains: the L/N voltage divider is isolated, and the
+pins are isolated from mains: on voltage-sensing (UI*) variants the L/N voltage divider is isolated, and the
 CT clamp couples to the conductor magnetically, with no galvanic path. See
 [04 · Wiring](04_hardware.md), "Mains and CT connection" (see the warning
 there).

@@ -59,7 +59,7 @@ continues.
 
 ### Isolation
 
-The LV pins are isolated from mains: the L/N voltage divider is isolated,
+The LV pins are isolated from mains: on voltage-sensing (UI*) variants the L/N voltage divider is isolated,
 and the CT clamp couples to the conductor magnetically, so there is no
 galvanic path from the clamp to the module. Consequences:
 
