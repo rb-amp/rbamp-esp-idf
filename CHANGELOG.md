@@ -7,6 +7,18 @@ All notable changes to this component are documented here. The format follows
 Public releases resume with this version; intermediate versions were released
 internally only.
 
+## Unreleased
+
+### Fixed
+- BASIC: `rbamp_read_period_snapshot` rejects a repeated window. When a latch
+  is acknowledged but not executed by the module, the next read returned the
+  previous window with the valid flag set and the same energy was booked
+  twice. A read whose latch time and commit count equal those of the last
+  consumed snapshot, with no module restart in between, now returns
+  `ESP_ERR_INVALID_RESPONSE` like a stale one: nothing is integrated and the
+  anchor is not advanced. After it, retry with a latch; `skip_latch = true` is
+  valid only right after a not-valid result of your own latch.
+
 ## 1.7.3 — STD energy stays on the counters, 100 A and 50 A clamp models, locked-module message (2026-11-01)
 
 ### Fixed

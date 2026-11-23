@@ -154,6 +154,10 @@ struct rbamp_obj_t {
     bool                    have_last_latch;
     bool                    basic_resume_pending;  /* rbamp_begin_resume: next consumed
                                                     * snapshot integrates the module window */
+    /* BASIC stale re-read guard: (latch_ms, commit_cnt) of the previous consumed snapshot. */
+    uint32_t                basic_prev_latch_ms;
+    uint32_t                basic_prev_commit_cnt;
+    bool                    basic_have_prev;
 
     /* Diagnostic counters. Cleared by rbamp_reset_counters. */
     uint32_t                retry_exhaustion_count;
@@ -1189,6 +1193,7 @@ static esp_err_t _begin(rbamp_handle_t dev, bool resume)
 {
     if (!dev) return ESP_ERR_INVALID_ARG;
     dev->basic_resume_pending = false;
+    dev->basic_have_prev = false;       /* stale re-read guard: no previous consumed window yet */
     dev->digest_armed = false;          /* module RAM may be fresh; re-write the mask on first use */
     dev->digest_reset_seen = false;
     dev->basic_have_uptime = false;
@@ -2377,6 +2382,23 @@ esp_err_t rbamp_read_period_snapshot(rbamp_handle_t dev,
     err = _read_u32_le(dev, RBAMP_REG_V03_PERIOD_COMMIT_CNT, &commit_cnt);
     if (err != ESP_OK) return err;
     (void)_read_u32_le(dev, RBAMP_V2_REG_UPTIME_S, &uptime_s);
+
+    /* The module keeps REG 0x07 set until the next latch and a latch can be lost
+     * after its ACK (one deferred slot), so a lost latch makes the read return
+     * the PREVIOUS window with valid=1. Bitwise-equal (0xEC, 0xBE) to the last
+     * consumed snapshot with no restart means exactly that: treat it as stale. */
+    const bool restarted = dev->basic_have_uptime && uptime_s != 0 &&
+                           uptime_s < dev->basic_last_uptime_s;
+    if (dev->basic_have_prev && !restarted &&
+        out->latch_ms == dev->basic_prev_latch_ms &&
+        commit_cnt    == dev->basic_prev_commit_cnt) {
+        ESP_LOGW(TAG, "period REPEATED (latch_ms=%u commit_cnt=%u same as the last consumed "
+                      "snapshot) — latch lost, skipping integration; retry with a latch",
+                 (unsigned)out->latch_ms, (unsigned)commit_cnt);
+        memset(out, 0, sizeof(*out));
+        return ESP_ERR_INVALID_RESPONSE;
+    }
+
     if (uptime_s != 0) {
         if (dev->basic_have_uptime && uptime_s < dev->basic_last_uptime_s) {
             dev->digest_armed = false;   /* module restarted: RAM mask gone, applied gains back to factory */
@@ -2406,6 +2428,9 @@ esp_err_t rbamp_read_period_snapshot(rbamp_handle_t dev,
 #endif
     dev->last_latch_us = now_us;
     dev->have_last_latch = true;
+    dev->basic_prev_latch_ms    = out->latch_ms;
+    dev->basic_prev_commit_cnt  = commit_cnt;
+    dev->basic_have_prev        = true;
 
     return ESP_OK;
 }

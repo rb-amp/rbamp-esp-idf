@@ -1069,6 +1069,10 @@ esp_err_t rbamp_read_period_latch_ms(rbamp_handle_t dev, uint32_t *out);
  * 3. @c vTaskDelay(settle_ms) — default 50 ms per SPEC.
  * 4. Read @c REG_V03_PERIOD_VALID; return @c ESP_ERR_INVALID_RESPONSE if 0
  *    (on stale, energy is NOT integrated and the anchor is held).
+ *    On BASIC a repeated window is stale too: the module keeps the valid flag
+ *    until the next latch and a latch can be lost after its ACK, so a read that
+ *    returns the same latch_ms (0xEC) and commit count (0xBE) as the last
+ *    consumed snapshot, without a module restart, is rejected the same way.
  * 5. Read @c avg_p for each populated channel + @c max_p (+ @c latch_ms as a
  *    diagnostic), then integrate Wh over @c master_dt_ms and advance the
  *    anchor (if energy is enabled in Kconfig).
@@ -1111,7 +1115,10 @@ esp_err_t rbamp_read_period_latch_ms(rbamp_handle_t dev, uint32_t *out);
  *
  * @return
  *   - @c ESP_OK on success (snapshot is fresh)
- *   - @c ESP_ERR_INVALID_RESPONSE if @c REG_V03_PERIOD_VALID == 0 (stale)
+ *   - @c ESP_ERR_INVALID_RESPONSE if @c REG_V03_PERIOD_VALID == 0 (stale), or
+ *     on BASIC if the window repeats the last consumed one (lost latch).
+ *     After either, retry WITH a latch: @p skip_latch = true is valid only
+ *     right after a not-valid result of your own latch.
  *   - @c ESP_FAIL or @c ESP_ERR_TIMEOUT on transport failure
  */
 esp_err_t rbamp_read_period_snapshot(rbamp_handle_t dev,

@@ -208,6 +208,26 @@ int main(void)
     CHECK(rbamp_set_ct_model_ch_force(dev, 0, 99) == ESP_ERR_INVALID_ARG, "class1 bad code: force verdict");
     rbamp_del(dev);
 
+    /* 10. BASIC stale re-read guard: a latch lost after its ACK leaves the previous
+     * window in the registers with valid=1; the repeat must not be consumed. */
+    image_ui1(0, 1, 3, G_CAL);
+    sim_on_command = NULL;
+    sim_regs[RBAMP_V2_REG_UPTIME_S] = 100;
+    dev = new_begun();
+    CHECK(rbamp_read_period_snapshot(dev, &ps, 0, false) == ESP_OK && ps.valid, "guard: first window consumed");
+    double wh1, wh2;
+    wh1 = rbamp_energy_wh(dev, 0);
+    CHECK(rbamp_read_period_snapshot(dev, &ps, 0, false) == ESP_ERR_INVALID_RESPONSE && !ps.valid, "guard: identical (0xEC,0xBE) is stale");
+    wh2 = rbamp_energy_wh(dev, 0);
+    CHECK(wh2 == wh1, "guard: stale read integrated (%g -> %g)", wh1, wh2);
+    CHECK(rbamp_read_period_snapshot(dev, &ps, 0, true) == ESP_ERR_INVALID_RESPONSE, "guard: stale again with skip_latch");
+    sim_regs[RBAMP_REG_V03_PERIOD_COMMIT_CNT] = 11;      /* a real new window */
+    CHECK(rbamp_read_period_snapshot(dev, &ps, 0, false) == ESP_OK && ps.valid, "guard: new window consumed");
+    /* a restart (uptime lower) with registers that happen to repeat is not stale */
+    sim_regs[RBAMP_V2_REG_UPTIME_S] = 5;
+    CHECK(rbamp_read_period_snapshot(dev, &ps, 0, false) == ESP_OK && ps.valid, "guard: restart is not stale");
+    rbamp_del(dev);
+
     printf("%s: %d checks, %d failed\n", fails ? "FAIL" : "PASS", checks, fails);
     return fails ? 1 : 0;
 }
