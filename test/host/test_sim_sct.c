@@ -228,6 +228,31 @@ int main(void)
     CHECK(rbamp_read_period_snapshot(dev, &ps, 0, false) == ESP_OK && ps.valid, "guard: restart is not stale");
     rbamp_del(dev);
 
+    /* 11. No REG_MODE gate on user-allowed writes. A shipped module (REG_MODE = 0)
+     * accepts class, per-channel model, group id, save and address staging; the
+     * library never reads REG_MODE; a factory-paired module still refuses by
+     * read-back (class 2 + model set), without any mode read. */
+    image_ui1(RBAMPI_CAP_SCT_RATING_SELF, 1, 3, G_CAL);
+    sim_regs[RBAMP_REG_MODE] = 0;
+    sim_regs[RBAMP_REG_VERSION] = 0x0E;
+    sim_on_command = fw_on_command;
+    sim_mode_reads = 0;
+    dev = new_begun();
+    CHECK(rbamp_set_sensor_class(dev, RBAMP_SENSOR_SCT013) == ESP_OK, "mode0: set_sensor_class");
+    { esp_err_t e = rbamp_set_ct_model_ch(dev, 0, 5); CHECK(e == ESP_OK, "mode0: set_ct_model_ch (0x%x)", e); }
+    CHECK(rbamp_set_group_id(dev, 7) == ESP_OK, "mode0: set_group_id");
+    CHECK(rbamp_save_user_config(dev) == ESP_OK, "mode0: save_user_config");
+    CHECK(rbamp_prepare_address_change(dev, 0x51) == ESP_OK, "mode0: prepare_address_change");
+    CHECK(sim_mode_reads == 0, "mode0: library read REG_MODE %u times", sim_mode_reads);
+    rbamp_del(dev);
+    image_ui1(RBAMPI_CAP_SCT_RATING_SELF, 2, 10, G_CAL);
+    sim_regs[RBAMP_REG_MODE] = 0;
+    sim_regs[RBAMP_REG_VERSION] = 0x0E;
+    sim_on_command = locked_on_command;
+    dev = new_begun();
+    CHECK(rbamp_set_ct_model_ch(dev, 0, 11) == ESP_ERR_INVALID_STATE, "mode0 paired: still refused");
+    rbamp_del(dev);
+
     printf("%s: %d checks, %d failed\n", fails ? "FAIL" : "PASS", checks, fails);
     return fails ? 1 : 0;
 }

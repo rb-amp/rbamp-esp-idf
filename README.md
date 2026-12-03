@@ -47,7 +47,7 @@ component manager fetches the tagged release):
 dependencies:
   rbamp:
     git: https://github.com/rb-amp/rbamp-esp-idf.git
-    version: v1.7.3
+    version: v1.7.4
 ```
 
 Or vendor this repository into your project as `components/rbamp/` (the

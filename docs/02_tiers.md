@@ -22,7 +22,7 @@ export to the grid).
 ## Current status
 
 **BASIC and STANDARD (STD) modules are shipping** and are both supported
-by this component (version 1.7.3).
+by this component (version 1.7.4).
 
 | Module line | Status in this component |
 |---|---|

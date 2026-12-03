@@ -7,7 +7,7 @@ All notable changes to this component are documented here. The format follows
 Public releases resume with this version; intermediate versions were released
 internally only.
 
-## Unreleased
+## 1.7.4 — repeated BASIC period window is rejected (2026-12-03)
 
 ### Fixed
 - BASIC: `rbamp_read_period_snapshot` rejects a repeated window. When a latch

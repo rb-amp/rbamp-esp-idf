@@ -4,7 +4,7 @@ This chapter mirrors [`CHANGELOG.md`](https://github.com/rb-amp/rbamp-esp-idf/bl
 in the repository root. Public releases resume with version 1.7.2;
 intermediate versions were released internally only.
 
-## Unreleased
+## 1.7.4 — repeated BASIC period window is rejected (2026-12-03)
 
 ### Fixed
 - BASIC: `rbamp_read_period_snapshot` rejects a repeated window. When a latch

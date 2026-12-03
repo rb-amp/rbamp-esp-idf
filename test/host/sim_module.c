@@ -12,13 +12,13 @@
 #include "esp_rom_sys.h"
 
 uint8_t  sim_regs[256];
-unsigned sim_txn, sim_select_writes, sim_cmd_writes;
+unsigned sim_txn, sim_select_writes, sim_cmd_writes, sim_mode_reads;
 void   (*sim_on_command)(uint8_t opcode);
 
 void sim_reset_image(void)
 {
     memset(sim_regs, 0, sizeof sim_regs);
-    sim_txn = sim_select_writes = sim_cmd_writes = 0;
+    sim_txn = sim_select_writes = sim_cmd_writes = sim_mode_reads = 0;
     sim_on_command = NULL;
 }
 void  sim_set_f32(uint8_t reg, float v) { memcpy(&sim_regs[reg], &v, 4); }
@@ -51,7 +51,7 @@ esp_err_t i2c_master_transmit(i2c_master_dev_handle_t dev, const uint8_t *w, siz
 esp_err_t i2c_master_transmit_receive(i2c_master_dev_handle_t dev, const uint8_t *w, size_t wl, uint8_t *r, size_t rl, int t)
 {
     (void)dev; (void)wl; (void)t; sim_txn++;
-    for (size_t i = 0; i < rl; ++i) r[i] = sim_regs[(uint8_t)(w[0] + i)];
+    for (size_t i = 0; i < rl; ++i) { if (i == 0 && w[0] == RBAMP_REG_MODE) sim_mode_reads++; r[i] = sim_regs[(uint8_t)(w[0] + i)]; }
     return ESP_OK;
 }
 /* ---- RTOS / platform ---- */

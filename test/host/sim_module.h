@@ -7,7 +7,7 @@
 #include <stddef.h>
 
 extern uint8_t  sim_regs[256];
-extern unsigned sim_txn, sim_select_writes, sim_cmd_writes;
+extern unsigned sim_txn, sim_select_writes, sim_cmd_writes, sim_mode_reads;
 extern void   (*sim_on_command)(uint8_t opcode);   /* NULL = ignore */
 
 void  sim_reset_image(void);                       /* zero image, counters, hook */
